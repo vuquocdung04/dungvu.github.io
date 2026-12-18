@@ -254,6 +254,25 @@ body.editing .card::after{position:absolute;top:6px;right:6px;margin:0;width:22p
 .mtabs:not([hidden])~.screen,.mtabs:not([hidden])~.shotswrap{margin-top:12px}
 .vid{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;background:#e9dfc8 center/cover;border:2px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;color:var(--ink);box-shadow:3px 3px 0 var(--line)}
 .vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vposter{position:absolute;inset:-10px;background:center/cover;filter:blur(3px) brightness(.8);transition:filter .2s}
+.vid:hover .vposter{filter:blur(2px) brightness(.88)}
+.vnote{position:absolute;left:50%;top:calc(50% + 48px);transform:translateX(-50%);padding:5px 12px;border-radius:7px;background:var(--ink);color:var(--paper);font:500 13px 'Space Grotesk',sans-serif;white-space:nowrap}
+.vbar{display:flex;align-items:center;gap:12px;margin-top:12px}
+.vbar[hidden]{display:none}
+.vb{width:36px;height:36px;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:0;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:9px;box-shadow:2px 2px 0 var(--line);cursor:pointer}
+.vb:first-child{background:var(--red);color:#fff}
+.vb:active{transform:translate(2px,2px);box-shadow:none}
+.vb svg{width:17px;height:17px}
+.vbar input{flex:1;min-width:0;height:22px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer}
+.vbar input::-webkit-slider-runnable-track{height:10px;border:2px solid var(--line);border-radius:6px;background:linear-gradient(90deg,var(--red) var(--f,0%),#e3d8bf 0)}
+.vbar input::-moz-range-track{height:6px;border:2px solid var(--line);border-radius:6px;background:linear-gradient(90deg,var(--red) var(--f,0%),#e3d8bf 0)}
+.vbar input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:var(--card);border:2px solid var(--line)}
+.vbar input::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--card);border:2px solid var(--line)}
+.vbar input:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.vt{font:12px 'IBM Plex Mono',monospace;color:var(--soft);white-space:nowrap}
+.vbox:fullscreen{display:flex;flex-direction:column;background:#000;padding-bottom:12px}
+.vbox:fullscreen .vid{flex:1;min-height:0;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none}
+.vbox:fullscreen .vbar{padding:0 16px}.vbox:fullscreen .vt{color:#fff}
 .vplay{position:absolute;left:50%;top:50%;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;background:var(--red);border:2px solid var(--line);box-shadow:3px 3px 0 var(--line);color:#fff;display:flex;align-items:center;justify-content:center;transition:transform .12s}
 .vplay svg{width:26px;height:26px;margin-left:4px}
 .vid:hover .vplay{transform:scale(1.08)}
@@ -1257,16 +1276,44 @@ function showShots(shots){
   $("mShotList").querySelectorAll("img").forEach(im=>{ const ok=()=>im.parentNode.classList.add("ok"); if(im.complete&&im.naturalWidth) ok(); else { im.onload=ok; im.onerror=ok; } });
   $("mShotList").scrollLeft=0; LB.list=shots;
 }
+/* own control bar: YouTube's Shorts player has no seek bar, so every video gets the same one (talks to the player via postMessage) */
+const YT="https://www.youtube-nocookie.com", mmss=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
+const VIC={play:PLAY_SVG,pause:`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5.500" y="4" width="4.500" height="16" rx="1.200"/><rect x="14" y="4" width="4.500" height="16" rx="1.200"/></svg>`,
+  full:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>`};
+let VP=null;
+function playVideo(v,id,name){
+  const box=document.createElement("div"); box.className="vbox";
+  box.innerHTML=`<div class="vid"><iframe src="${YT}/embed/${id}?autoplay=1&controls=0&enablejsapi=1&rel=0&playsinline=1&origin=${encodeURIComponent(location.origin)}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(name)} gameplay"></iframe></div>
+    <div class="vbar" hidden><button type="button" class="vb" data-v="play" aria-label="Pause">${VIC.pause}</button><input type="range" min="0" max="100" step="0.1" value="0" aria-label="Seek"><span class="vt"></span><button type="button" class="vb" data-v="full" aria-label="Fullscreen">${VIC.full}</button></div>`;
+  const f=box.querySelector("iframe"), bar=box.querySelector(".vbar"), r=bar.querySelector("input"), tm=bar.querySelector(".vt"), pb=bar.querySelector('[data-v="play"]');
+  const post=o=>f.contentWindow&&f.contentWindow.postMessage(JSON.stringify({id:1,channel:"widget",...o}),YT), cmd=(func,...args)=>post({event:"command",func,args});
+  const me=VP={f,state:-1,dur:0,drag:false,hold:0};
+  const paint=t=>{ r.value=t; r.style.setProperty("--f",(me.dur?t/me.dur*100:0)+"%"); tm.textContent=mmss(t)+" / "+mmss(me.dur); };
+  me.info=i=>{
+    if(i.duration){ me.dur=i.duration; r.max=i.duration; bar.hidden=false; }
+    if(i.playerState!=null){ me.state=i.playerState; const on=me.state===1||me.state===3; pb.innerHTML=on?VIC.pause:VIC.play; pb.setAttribute("aria-label",on?"Pause":"Play"); }
+    if(i.currentTime!=null && !me.drag && performance.now()>me.hold) paint(i.currentTime);
+  };
+  r.oninput=()=>{ me.drag=true; paint(+r.value); cmd("seekTo",+r.value,false); };
+  r.onchange=()=>{ me.drag=false; me.hold=performance.now()+400; cmd("seekTo",+r.value,true); };   // short hold: ignore stale times right after seeking
+  pb.onclick=()=>cmd(me.state===1||me.state===3?"pauseVideo":"playVideo");
+  bar.querySelector('[data-v="full"]').onclick=()=>document.fullscreenElement?document.exitFullscreen():box.requestFullscreen&&box.requestFullscreen().catch(()=>{});
+  f.onload=()=>{ const k=setInterval(()=>{ if(me.ok||!f.isConnected) return clearInterval(k); post({event:"listening"}); },200); };
+  v.replaceWith(box);
+}
+addEventListener("message",e=>{
+  if(!VP||e.source!==VP.f.contentWindow||e.origin!==YT) return; let d; try{ d=JSON.parse(e.data); }catch(x){ return; }
+  if(d.info&&typeof d.info==="object"){ VP.ok=true; VP.info(d.info); }
+});
 function showVideo(id,name){
   scr.className="screen"; scr.innerHTML="";
   if(!id){ scr.className="screen none"; scr.innerHTML=`<div class="noise"><div class="tv">▶</div><div>Gameplay video coming soon</div></div>`; return; }
   /* poster first, the player loads on click. A file:// page can't embed YouTube (error 153), so there it opens YouTube */
   const local=location.protocol==="file:", v=document.createElement(local?"a":"button"); v.className="vid"; v.setAttribute("aria-label","Play "+name+" gameplay");
   if(local){ v.href="https://www.youtube.com/watch?v="+id; v.target="_blank"; v.rel="noopener"; }
-  else { v.type="button"; v.onclick=()=>{ const b=document.createElement("div"); b.className="vid";
-    b.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&origin=${encodeURIComponent(location.origin)}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(name)} gameplay"></iframe>`; v.replaceWith(b); }; }
-  v.innerHTML=`<span class="vplay">${PLAY_SVG}</span>`; scr.append(v);
-  v.style.backgroundImage=`url("https://i.ytimg.com/vi/${id}/maxresdefault.jpg"),url("https://i.ytimg.com/vi/${id}/hqdefault.jpg")`;
+  else { v.type="button"; v.onclick=()=>playVideo(v,id,name); }
+  v.innerHTML=`<span class="vposter"></span><span class="vplay">${PLAY_SVG}</span><span class="vnote">Click to watch gameplay</span>`; scr.append(v);
+  v.querySelector(".vposter").style.backgroundImage=`url("https://i.ytimg.com/vi/${id}/maxresdefault.jpg"),url("https://i.ytimg.com/vi/${id}/hqdefault.jpg")`;
 }
 let closeT=0;
 function closeModal(){
