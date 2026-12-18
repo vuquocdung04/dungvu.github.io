@@ -126,11 +126,21 @@ section.panel{overflow:hidden}
 .overlay.open{display:flex}
 .modal{width:min(820px,100%);max-height:calc(100vh - 40px);overflow:auto;animation:pop .16s ease-out}
 @keyframes pop{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+/* project popup: darker backdrop, pops in and out */
+#overlay{background:rgba(42,36,32,.75);animation:fadein .2s ease-out}
+#overlay .modal{animation:popin .32s cubic-bezier(.3,1.5,.5,1) both}
+#overlay.closing{animation:fadeout .18s ease-in both;pointer-events:none}
+#overlay.closing .modal{animation:popout .18s ease-in both}
+@keyframes fadein{from{background-color:rgba(42,36,32,0)}}
+@keyframes fadeout{to{background-color:rgba(42,36,32,0)}}
+@keyframes popin{from{transform:scale(.86) translateY(14px);opacity:0}to{transform:none;opacity:1}}
+@keyframes popout{to{transform:scale(.9) translateY(10px);opacity:0}}
+@media (prefers-reduced-motion:reduce){#overlay,#overlay .modal{animation:none!important}}
 .modal .bar h3{font-size:14px;font-weight:700}
 .x{width:22px;height:22px;border:2px solid var(--line);border-radius:5px;background:var(--paper);cursor:pointer;font:700 12px 'Space Grotesk',sans-serif;color:var(--ink)}
 .x:hover{background:var(--red);color:var(--paper)}
-.mhead{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-#mIcon{width:112px;height:63px;font-size:20px;border-radius:10px}
+.mhead{display:flex;align-items:flex-start;gap:15px}
+#mIcon{width:148px;height:auto;aspect-ratio:16/9;font-size:24px;border-radius:10px}
 .ico img,#mIcon img,.logo img,.clogo img,.ipv img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(var(--z,1))}
 /* game tiles: art takes most of the card */
 .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important;gap:12px!important}
@@ -184,7 +194,8 @@ body.editing .card::after{position:absolute;top:6px;right:6px;margin:0;width:22p
 .up input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .imgrow .btn{padding:7px 12px;font-size:13px}
 .mhead .t{flex:1;min-width:0}
-#mTitle{font-size:20px;font-weight:700;letter-spacing:-.3px}
+#mTitle{font-size:22px;font-weight:700;letter-spacing:-.4px;line-height:1.1}
+.mhead .meta{margin-top:4px}.mhead .mstats{margin-top:8px}#mLinks{padding-top:20px}
 .mhead .meta{font-size:13px;color:var(--soft)}
 .links{display:flex;gap:16px 18px;flex-wrap:wrap;padding-top:8px}
 .kbtn{position:relative;color:#fff;padding-right:18px}
@@ -233,8 +244,20 @@ body.editing .card::after{position:absolute;top:6px;right:6px;margin:0;width:22p
 .links .btn.doc{background:var(--teal)}
 .links .btn.yt{background:var(--red)}
 .links .btn.soon{background:var(--card);color:var(--soft);border-style:dashed;box-shadow:none;cursor:default;transform:none}
-.screen{position:relative;aspect-ratio:16/9;background:var(--ink);border:2px solid var(--line);border-radius:8px;overflow:hidden;margin-top:14px}
-.screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.mtabs{display:flex;gap:8px;margin-top:20px}
+.mtabs[hidden]{display:none}
+.mtabs button{display:flex;align-items:center;gap:7px;padding:7px 14px;font:500 13px 'Space Grotesk',sans-serif;color:var(--soft);background:none;border:2px solid transparent;border-radius:8px;cursor:pointer}
+.mtabs button:hover{color:var(--ink)}
+.mtabs button[aria-selected=true]{color:var(--ink);background:var(--card);border-color:var(--line);box-shadow:2px 2px 0 var(--line)}
+.mtabs svg{width:15px;height:15px}
+.screen{position:relative;margin-top:18px}
+.mtabs:not([hidden])~.screen,.mtabs:not([hidden])~.shotswrap{margin-top:12px}
+.vid{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;background:#e9dfc8 center/cover;border:2px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;color:var(--ink);box-shadow:3px 3px 0 var(--line)}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vplay{position:absolute;left:50%;top:50%;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;background:var(--red);border:2px solid var(--line);box-shadow:3px 3px 0 var(--line);color:#fff;display:flex;align-items:center;justify-content:center;transition:transform .12s}
+.vplay svg{width:26px;height:26px;margin-left:4px}
+.vid:hover .vplay{transform:scale(1.08)}
+.screen.none{aspect-ratio:16/9;background:var(--ink);border:2px solid var(--line);border-radius:12px;overflow:hidden}
 .noise{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--shade);font-size:13px;
   background:radial-gradient(circle at 50% 45%,#3a332c,#211c18)}
 .tv{width:56px;height:56px;border-radius:50%;border:2px solid var(--shade);display:flex;align-items:center;justify-content:center;font-size:18px;padding-left:4px}
@@ -319,6 +342,7 @@ footer .editlink{color:var(--ink);border-bottom-color:var(--ink)}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .contact{align-items:flex-start;text-align:left}
 }
+@media (max-width:560px){ #mIcon{width:120px} .mhead{gap:12px} #mTitle{font-size:20px} }
 @media (max-width:420px){ .grid{grid-template-columns:1fr} body{padding:14px} }
 
 /* ===== featured game ===== */
@@ -487,6 +511,7 @@ body.editing .hud,body.editing .achpanel{display:none}
         <div class="t"><div id="mTitle"></div><div class="meta mono" id="mMeta"></div><div class="mstats" id="mStats"></div></div>
       </div>
       <div class="links" id="mLinks"></div>
+      <div class="mtabs" id="mTabs" role="tablist" hidden></div>
       <div class="screen" id="mScreen"></div>
       <div class="shotswrap" id="mShots" style="display:none">
         <button type="button" class="snav l" id="sPrev" aria-label="Previous screenshots">‹</button>
@@ -1207,33 +1232,49 @@ function openModal(g,meta){
   setIcon($("mIcon"),g);
   $("mTitle").textContent=g.name; $("mMeta").textContent=meta;
   $("mStats").innerHTML = g.downloads ? `<span class="mstat">${DL_SVG}${dlText(g)} <span>downloads</span></span>`
-    : g.store ? `<span class="mstat store">On store</span>` : g.note ? `<span class="mstat note">${esc(g.note)}</span>` : "";
+    : g.store ? `<span class="mstat store">On store</span>` : "";
   const L=$("mLinks"); L.innerHTML="";
   (g.links||[]).forEach(l=>L.append(linkBtn(l)));
   const shots=g.shots||[], vid=ytId(g.video)||ytId(((g.links||[]).find(l=>ytId(l.url))||{}).url);
-  const useShots = shots.length && (g.media==="shots" || !vid);
-  const sw=$("mShots");
-  if(useShots){
-    scr.style.display="none"; sw.style.display="";
-    $("mShotList").innerHTML=shots.map((src,i)=>`<button type="button" data-i="${i}" aria-label="Screenshot ${i+1}"><img src="${esc(src)}" alt="" decoding="async"${i<4?' fetchpriority="high"':""}></button>`).join("");
-    $("mShotList").querySelectorAll("img").forEach(im=>{ const ok=()=>im.parentNode.classList.add("ok"); if(im.complete&&im.naturalWidth) ok(); else { im.onload=ok; im.onerror=ok; } });
-    $("mShotList").scrollLeft=0; LB.list=shots;
-  } else {
-    sw.style.display="none"; scr.style.display="";
-    /* YouTube refuses embeds without a Referer (error 153) — a file:// page has none, so show a thumbnail link there */
-    scr.innerHTML=vid
-      ? (location.protocol==="file:"
-        ? `<a href="https://www.youtube.com/watch?v=${vid}" target="_blank" rel="noopener" style="position:relative;display:block;width:100%;height:100%;background:#111 url('https://i.ytimg.com/vi/${vid}/hqdefault.jpg') center/cover;color:#fff;text-decoration:none">
-             <span style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(0,0,0,.35);font:500 13px 'IBM Plex Mono',monospace">
-               <span style="width:64px;height:44px;border-radius:12px;background:#e62117;display:flex;align-items:center;justify-content:center;font-size:20px">▶</span>
-               Watch on YouTube<small style="opacity:.75">(embed works once the site is online)</small></span></a>`
-        : `<iframe src="https://www.youtube-nocookie.com/embed/${vid}?autoplay=1&rel=0&origin=${encodeURIComponent(location.origin)}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="${esc(g.name)} gameplay"></iframe>`)
-      :`<div class="noise"><div class="tv">▶</div><div>Gameplay video coming soon</div></div>`;
-  }
+  const useShots = shots.length && (g.media==="shots" || !vid), tabs=$("mTabs");
+  /* both a video and screenshots: two tabs, the one picked in edit mode opens first */
+  tabs.hidden=!(vid&&shots.length);
+  tabs.innerHTML=tabs.hidden?"":`<button type="button" role="tab" data-t="video">${PLAY_SVG}Video</button><button type="button" role="tab" data-t="shots">${SHOT_SVG}Screenshots</button>`;
+  const show=t=>{
+    tabs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
+    $("mShots").style.display=t==="shots"?"":"none"; scr.style.display=t==="shots"?"none":"";
+    if(t==="shots"){ scr.innerHTML=""; showShots(shots); } else showVideo(vid,g.name);
+  };
+  tabs.onclick=e=>{ const b=e.target.closest("button"); if(b&&b.getAttribute("aria-selected")!=="true") show(b.dataset.t); };
+  show(useShots?"shots":"video");
   const d=$("mDesc"); d.textContent=g.desc||"No description yet."; d.className="desc"+(g.desc?"":" empty");
-  ov.classList.add("open"); $("mClose").focus();
+  clearTimeout(closeT); ov.classList.remove("closing"); ov.classList.add("open"); $("mClose").focus();
 }
-function closeModal(){ ov.classList.remove("open"); scr.innerHTML=""; }
+const PLAY_SVG=`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.500v15a1 1 0 0 0 1.500.900l12-7.500a1 1 0 0 0 0-1.700l-12-7.500A1 1 0 0 0 7 4.500z"/></svg>`;
+const SHOT_SVG=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 16l5-5 5 5M13 14l3-3 5 5"/></svg>`;
+function showShots(shots){
+  $("mShotList").innerHTML=shots.map((src,i)=>`<button type="button" data-i="${i}" aria-label="Screenshot ${i+1}"><img src="${esc(src)}" alt="" decoding="async"${i<4?' fetchpriority="high"':""}></button>`).join("");
+  $("mShotList").querySelectorAll("img").forEach(im=>{ const ok=()=>im.parentNode.classList.add("ok"); if(im.complete&&im.naturalWidth) ok(); else { im.onload=ok; im.onerror=ok; } });
+  $("mShotList").scrollLeft=0; LB.list=shots;
+}
+function showVideo(id,name){
+  scr.className="screen"; scr.innerHTML="";
+  if(!id){ scr.className="screen none"; scr.innerHTML=`<div class="noise"><div class="tv">▶</div><div>Gameplay video coming soon</div></div>`; return; }
+  /* poster first, the player loads on click. A file:// page can't embed YouTube (error 153), so there it opens YouTube */
+  const local=location.protocol==="file:", v=document.createElement(local?"a":"button"); v.className="vid"; v.setAttribute("aria-label","Play "+name+" gameplay");
+  if(local){ v.href="https://www.youtube.com/watch?v="+id; v.target="_blank"; v.rel="noopener"; }
+  else { v.type="button"; v.onclick=()=>{ const b=document.createElement("div"); b.className="vid";
+    b.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&origin=${encodeURIComponent(location.origin)}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(name)} gameplay"></iframe>`; v.replaceWith(b); }; }
+  v.innerHTML=`<span class="vplay">${PLAY_SVG}</span>`; scr.append(v);
+  v.style.backgroundImage=`url("https://i.ytimg.com/vi/${id}/maxresdefault.jpg"),url("https://i.ytimg.com/vi/${id}/hqdefault.jpg")`;
+}
+let closeT=0;
+function closeModal(){
+  if(!ov.classList.contains("open")||ov.classList.contains("closing")) return;
+  const end=()=>{ ov.classList.remove("open","closing"); scr.innerHTML=""; };
+  if(reduceMotion.matches) return end();
+  ov.classList.add("closing"); clearTimeout(closeT); closeT=setTimeout(end,180);
+}
 /* screenshot strip + lightbox */
 const LB={list:[],i:0};
 /* drag to scroll (mouse); touch already swipes natively */
