@@ -166,7 +166,7 @@ section.panel{overflow:hidden}
 .mstat.store{background:var(--blue)}
 .mstat.note{background:var(--card);color:var(--ink)}
 /* screenshots: skeleton while loading, fade in when ready */
-.shots button{min-width:169px;background:linear-gradient(100deg,#efe6d3 30%,#f8f2e4 50%,#efe6d3 70%) 0 0/300% 100%;animation:shimmer 1.1s linear infinite}
+.shots button:not(.ok){min-width:169px;background:linear-gradient(100deg,#efe6d3 30%,#f8f2e4 50%,#efe6d3 70%) 0 0/300% 100%;animation:shimmer 1.1s linear infinite}
 .shots button.ok{min-width:0;animation:none;background:var(--card)}
 .shots img{opacity:0;transition:opacity .25s}
 .shots button.ok img{opacity:1}
@@ -433,8 +433,8 @@ footer .editlink{color:var(--ink);border-bottom-color:var(--ink)}
 @keyframes bob{to{transform:translateY(-7px) rotate(-3deg)}}
 .enter{animation:enter .55s cubic-bezier(.3,1.45,.5,1) both;animation-delay:var(--d,0ms)}
 @keyframes enter{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
-.drop{animation:drop .5s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--d,0ms)}
-@keyframes drop{0%{opacity:0;transform:translateY(-24px) rotate(-4deg) scale(.9)}100%{opacity:1;transform:none}}
+.dropin{animation:dropin .5s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--d,0ms)}
+@keyframes dropin{0%{opacity:0;transform:translateY(-24px) rotate(-4deg) scale(.9)}100%{opacity:1;transform:none}}
 
 /* ===== visitor XP & achievements ===== */
 .xpfloat{position:fixed;z-index:60;pointer-events:none;font:700 15px 'IBM Plex Mono',monospace;color:var(--gold);
@@ -468,7 +468,7 @@ footer .editlink{color:var(--ink);border-bottom-color:var(--ink)}
 @keyframes achin{from{transform:translateX(120%)}to{transform:none}}
 @keyframes achout{to{transform:translateX(120%);opacity:0}}
 body.editing .hud,body.editing .achpanel{display:none}
-@media (prefers-reduced-motion:reduce){ .ftrack{animation:none} .enter,.drop{animation:none} }
+@media (prefers-reduced-motion:reduce){ .ftrack{animation:none} .enter,.dropin{animation:none} }
 </style>
 </head>
 <body>
@@ -592,7 +592,7 @@ const DEFAULT_DATA = /*@DATA*/{
         {
           "name": "Cozy Drink Match v2",
           "image": "images/cozy-drink-match-v2-14d872e7787e.webp",
-          "downloads": "5K+",
+          "downloads": 5000,
           "shots": [
             "images/cozy-drink-match-v2-c5a32995f027.webp",
             "images/cozy-drink-match-v2-5b6e41882c17.webp",
@@ -616,7 +616,7 @@ const DEFAULT_DATA = /*@DATA*/{
         {
           "name": "Cozy Drink Match",
           "image": "images/cozy-drink-match-ffdf467598d8.webp",
-          "downloads": "1K+",
+          "downloads": 1000,
           "shots": [
             "images/cozy-drink-match-34461a48c257.webp",
             "images/cozy-drink-match-74c6ce5300b0.webp",
@@ -633,7 +633,8 @@ const DEFAULT_DATA = /*@DATA*/{
             }
           ]
         }
-      ]
+      ],
+      "logo": "images/joyboy-game-d606e14f6e2d.webp"
     },
     {
       "company": "CMz Soft",
@@ -642,7 +643,7 @@ const DEFAULT_DATA = /*@DATA*/{
         {
           "name": "Jelly Jam",
           "image": "images/jelly-jam-b4f905df5592.webp",
-          "downloads": "100+",
+          "downloads": 100,
           "shots": [
             "images/jelly-jam-d73ccb9e97af.webp",
             "images/jelly-jam-f26584361f1c.webp",
@@ -669,7 +670,7 @@ const DEFAULT_DATA = /*@DATA*/{
         {
           "name": "Fill The Car!",
           "image": "images/fill-the-car-e9182148e9f3.webp",
-          "downloads": "10+",
+          "downloads": 50,
           "shots": [
             "images/fill-the-car-cd2aa1c5bd5d.webp",
             "images/fill-the-car-a5465d1ea10d.webp",
@@ -690,7 +691,7 @@ const DEFAULT_DATA = /*@DATA*/{
         {
           "name": "Marble Away!",
           "image": "images/marble-away-13ab3c8b3d1d.webp",
-          "downloads": "3K+",
+          "downloads": 1000,
           "shots": [
             "images/marble-away-8696e364269c.webp",
             "images/marble-away-01d498d307cc.webp",
@@ -711,7 +712,7 @@ const DEFAULT_DATA = /*@DATA*/{
         {
           "name": "Food Sort: Dessert & Tea",
           "image": "images/food-sort-dessert-tea-2af619c924f0.webp",
-          "downloads": "1K+",
+          "downloads": 1000,
           "shots": [
             "images/food-sort-dessert-tea-e343798aa217.webp",
             "images/food-sort-dessert-tea-133532a03c5f.webp",
@@ -727,7 +728,8 @@ const DEFAULT_DATA = /*@DATA*/{
             }
           ]
         }
-      ]
+      ],
+      "logo": "images/cmz-soft-1ba4572f3717.webp"
     }
   ],
   "side": [
@@ -741,6 +743,7 @@ const DEFAULT_DATA = /*@DATA*/{
     {
       "name": "Packing Loop",
       "image": "images/packing-loop-8961163b8699.webp",
+      "note": "Clone",
       "media": "video",
       "imagePos": "50.0% 48.9%"
     },
@@ -754,6 +757,7 @@ const DEFAULT_DATA = /*@DATA*/{
     {
       "name": "Colony",
       "image": "images/colony-a9dc92ac3cea.webp",
+      "note": "Clone",
       "video": "https://youtu.be/aHyYEiWI-tg",
       "media": "video",
       "imagePos": "50.0% 40.1%",
@@ -769,7 +773,7 @@ const DEFAULT_DATA = /*@DATA*/{
     {
       "name": "Yarn Color 3D",
       "image": "images/yarn-color-3d-24d42c43ca3f.webp",
-      "note": "07/2026",
+      "note": "Clone",
       "video": "https://youtu.be/wbe08HYluQI",
       "media": "video",
       "imagePos": "50.0% 50.0%"
@@ -777,7 +781,7 @@ const DEFAULT_DATA = /*@DATA*/{
     {
       "name": "We Are Warriors",
       "image": "images/we-are-warriors-72e6e75cea3c.webp",
-      "note": "Strategy",
+      "note": "Clone",
       "video": "https://youtu.be/aWEr7MxOFhI",
       "media": "video",
       "imagePos": "50.0% 87.2%",
@@ -792,6 +796,7 @@ const DEFAULT_DATA = /*@DATA*/{
     {
       "name": "Pixel Flow",
       "image": "images/pixel-flow-bd94bbbcca0e.webp",
+      "note": "Clone",
       "video": "https://youtu.be/VgYN0P4F560",
       "media": "video",
       "imagePos": "50.0% 18.1%",
@@ -812,14 +817,14 @@ const DEFAULT_DATA = /*@DATA*/{
     {
       "name": "Top Down Shooter",
       "image": "images/top-down-shooter-69c790f58fed.webp",
-      "note": "Shooter",
+      "note": "Udemy",
       "video": "https://youtu.be/0iV6SvSyigM",
       "media": "video"
     },
     {
       "name": "Dreamy Room",
       "image": "images/dreamy-room-9694ac6b0b05.webp",
-      "note": "Decor",
+      "note": "Clone",
       "video": "https://youtu.be/4ZYbHOiEdcs",
       "media": "video",
       "links": [
@@ -833,7 +838,7 @@ const DEFAULT_DATA = /*@DATA*/{
     {
       "name": "Satismoment",
       "image": "images/satismoment-29a9d068b7b2.webp",
-      "note": "Casual",
+      "note": "Clone",
       "video": "https://youtu.be/gD54Leq_pyw",
       "media": "video",
       "imagePos": "50.0% 33.5%",
@@ -853,14 +858,14 @@ const DEFAULT_DATA = /*@DATA*/{
     {
       "name": "Match Factory",
       "image": "images/match-factory-c5e844fa5732.webp",
-      "note": "Match 3D",
+      "note": "Clone",
       "video": "https://youtu.be/WKRsVfysVds",
       "media": "video"
     },
     {
       "name": "Connect Tower",
       "image": "images/connect-tower-4343abe329d1.webp",
-      "note": "Puzzle",
+      "note": "Clone",
       "video": "https://youtu.be/hYR5uVnt8AA",
       "media": "video",
       "links": [
@@ -1273,7 +1278,10 @@ const PLAY_SVG=`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
 const SHOT_SVG=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 16l5-5 5 5M13 14l3-3 5 5"/></svg>`;
 function showShots(shots){
   $("mShotList").innerHTML=shots.map((src,i)=>`<button type="button" data-i="${i}" aria-label="Screenshot ${i+1}"><img src="${esc(src)}" alt="" decoding="async"${i<4?' fetchpriority="high"':""}></button>`).join("");
-  $("mShotList").querySelectorAll("img").forEach(im=>{ const ok=()=>im.parentNode.classList.add("ok"); if(im.complete&&im.naturalWidth) ok(); else { im.onload=ok; im.onerror=ok; } });
+  $("mShotList").querySelectorAll("img").forEach(im=>{
+    const ok=()=>im.parentNode&&im.parentNode.classList.add("ok"), ready=()=>im.decode().then(ok,ok); let tries=0;
+    im.onload=ready; im.onerror=()=>{ if(tries++) return ok(); const src=im.src; setTimeout(()=>{ im.src=""; im.src=src; },600); };
+    if(im.complete&&im.naturalWidth) ready(); });
   $("mShotList").scrollLeft=0; LB.list=shots;
 }
 /* own control bar: YouTube's Shorts player has no seek bar, so every video gets the same one (talks to the player via postMessage) */
@@ -1829,7 +1837,7 @@ render();
   const cards=[...document.querySelectorAll("#work .card, #side .card")];
   const cascade=base=>{
     blocks.forEach((el,i)=>animIn(el,"enter",base+i*70));
-    const cb=base+blocks.length*70; cards.forEach((c,i)=>animIn(c,"drop",cb+i*35));
+    const cb=base+blocks.length*70; cards.forEach((c,i)=>animIn(c,"dropin",cb+i*35));
   };
   if(INTRO==="quick"){ cascade(0); return; }
   // boot screen
@@ -1845,7 +1853,8 @@ render();
 /* once the page has settled, quietly warm the first screenshots of every project */
 addEventListener("load",()=>setTimeout(()=>{
   const all=[...DATA.studios.flatMap(s=>s.games),...DATA.side], idle=window.requestIdleCallback||(f=>setTimeout(f,200));
-  let i=0; (function step(){ if(i>=all.length) return; preloadShots(all[i++],3); idle(step); })();
+  let i=0; const n=all.length, rounds=navigator.connection&&navigator.connection.saveData?1:2;
+  (function step(){ if(i>=n*rounds) return; preloadShots(all[i%n], i<n?3:99); i++; idle(step); })();
 },1200));
 </script>
 </body>
