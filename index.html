@@ -264,7 +264,10 @@ body.editing .card::after{position:absolute;top:6px;right:6px;margin:0;width:22p
 .screen{position:relative;margin-top:18px}
 .mtabs:not([hidden])~.screen,.mtabs:not([hidden])~.shotswrap{margin-top:12px}
 .vid{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;background:#e9dfc8 center/cover;border:2px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;color:var(--ink);box-shadow:3px 3px 0 var(--line)}
-.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+/* YouTube draws its title, logo and link button at the top and bottom edge of the player, over the game's own header.
+   The player is 120px taller than the frame on each side, so those parts land outside it; --ar (video width / height) keeps the picture whole */
+.vid.on{container-type:size;cursor:auto;background:#000}
+.vid iframe{position:absolute;left:50%;top:-120px;width:min(100cqw,101cqh*var(--ar,1.7778));height:calc(100% + 240px);transform:translateX(-50%);border:0}
 .vposter{position:absolute;inset:-10px;background:center/cover;filter:blur(4px) brightness(.72);transition:filter .2s}
 .vid:hover .vposter{filter:blur(2px) brightness(.85)}
 .vnote{position:absolute;left:50%;top:calc(50% + 48px);transform:translateX(-50%);padding:5px 12px;border-radius:7px;background:var(--ink);color:var(--paper);font:500 13px 'Space Grotesk',sans-serif;white-space:nowrap}
@@ -279,10 +282,16 @@ body.editing .card::after{position:absolute;top:6px;right:6px;margin:0;width:22p
 .vbar input::-moz-range-track{height:6px;border:2px solid var(--line);border-radius:6px;background:linear-gradient(90deg,var(--red) var(--f,0%),#e3d8bf 0)}
 .vbar input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:var(--card);border:2px solid var(--line)}
 .vbar input::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--card);border:2px solid var(--line)}
+.vsnd{position:relative;flex-shrink:0}
+.vpop{position:absolute;left:50%;bottom:100%;z-index:3;padding-bottom:9px;transform:translateX(-50%);opacity:0;visibility:hidden;transition:opacity .12s,visibility .12s}
+.vsnd:hover .vpop,.vsnd:active .vpop,.vsnd:has(:focus-visible) .vpop{opacity:1;visibility:visible}
+.vpop span{display:block;position:relative;width:36px;height:118px;background:var(--card);border:2px solid var(--line);border-radius:9px;box-shadow:2px 2px 0 var(--line)}
+.vpop input{position:absolute;left:50%;top:50%;width:96px;transform:translate(-50%,-50%) rotate(-90deg)}
+@media (hover:none){.vpop{display:none}}   /* phones: tap = mute, the volume keys do the rest */
 .vbar input:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
 .vt{font:12px 'IBM Plex Mono',monospace;color:var(--soft);white-space:nowrap}
 .vbox:fullscreen{display:flex;flex-direction:column;background:#000;padding-bottom:12px}
-.vbox:fullscreen .vid{flex:1;min-height:0;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none}
+.vbox:fullscreen .vid{flex:none;width:min(100vw,(100dvh - 62px)*var(--ar,1.7778));height:min(100dvh - 62px,100vw/var(--ar,1.7778));margin:auto;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none}
 .vbox:fullscreen .vbar{padding:0 16px}.vbox:fullscreen .vt{color:#fff}
 .vplay{position:absolute;left:50%;top:50%;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;background:var(--red);border:2px solid var(--line);box-shadow:3px 3px 0 var(--line);color:#fff;display:flex;align-items:center;justify-content:center;transition:transform .12s}
 .vplay svg{width:26px;height:26px}
@@ -303,7 +312,6 @@ body.editing .card::after{position:absolute;top:6px;right:6px;margin:0;width:22p
 .tall .vid{width:var(--w);height:var(--h);aspect-ratio:auto;margin:0 auto;background-color:#1d1916}
 .tall .vbar{gap:9px;margin-top:11px}
 .tall .vt{font-size:11.5px}
-.tall .vbox:fullscreen .vid{width:100%;height:auto}
 .tall .screen.none{height:var(--h);aspect-ratio:auto}
 @media (max-width:760px){
   .modal.tall{width:min(420px,100%);--h:min(calc(100dvh - 348px),calc((100vw - 84px)*16/9))}
@@ -1412,7 +1420,11 @@ function showShots(shots){
 /* own control bar: YouTube's Shorts player has no seek bar, so every video gets the same one (talks to the player via postMessage) */
 const YT="https://www.youtube-nocookie.com", mmss=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
 const VIC={play:PLAY_SVG,pause:`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5.500" y="4" width="4.500" height="16" rx="1.200"/><rect x="14" y="4" width="4.500" height="16" rx="1.200"/></svg>`,
-  full:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>`};
+  full:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>`,
+  loud:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h2l3.500-4.500A.8.8 0 0 1 11 5v14a.8.8 0 0 1-1.500.500L6 15"/><path d="M15 8a5 5 0 0 1 0 8M17.700 5a9 9 0 0 1 0 14"/></svg>`,
+  low:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h2l3.500-4.500A.8.8 0 0 1 11 5v14a.8.8 0 0 1-1.500.500L6 15"/><path d="M15 8a5 5 0 0 1 0 8"/></svg>`,
+  mute:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h2l3.500-4.500A.8.8 0 0 1 11 5v14a.8.8 0 0 1-1.500.500L6 15"/><path d="M16 10l5 5M21 10l-5 5"/></svg>`};
+const SND={v:100,m:false};   // volume and mute, kept while the visitor goes from game to game
 /* vertical video = two columns, horizontal video = the wide popup. YouTube tells which one it is; vertical until it answers */
 const WIDE=new Map(), yt=(id,f)=>`https://i.ytimg.com/vi/${id}/${f}.jpg`;
 function probeWide(g){
@@ -1424,8 +1436,8 @@ function probeWide(g){
 let VP=null;
 function playVideo(v,id,name,tall){
   const box=document.createElement("div"); box.className="vbox";
-  box.innerHTML=`<div class="vid"><iframe src="${YT}/embed/${id}?autoplay=1&controls=0&enablejsapi=1&rel=0&playsinline=1&origin=${encodeURIComponent(location.origin)}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(name)} gameplay"></iframe></div>
-    <div class="vbar"${tall?"":" hidden"}><button type="button" class="vb" data-v="play" aria-label="Pause">${VIC.pause}</button><input type="range" min="0" max="100" step="0.1" value="0" aria-label="Seek"><span class="vt">0:00</span><button type="button" class="vb" data-v="full" aria-label="Fullscreen">${VIC.full}</button></div>`;
+  box.innerHTML=`<div class="vid on"><iframe src="${YT}/embed/${id}?autoplay=1&mute=${SND.m?1:0}&controls=0&enablejsapi=1&rel=0&playsinline=1&origin=${encodeURIComponent(location.origin)}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(name)} gameplay"></iframe></div>
+    <div class="vbar"${tall?"":" hidden"}><button type="button" class="vb" data-v="play" aria-label="Pause">${VIC.pause}</button><input type="range" min="0" max="100" step="0.1" value="0" aria-label="Seek"><span class="vt">0:00</span><div class="vsnd"><div class="vpop"><span><input type="range" min="0" max="100" step="1" data-v="vol" aria-label="Volume"></span></div><button type="button" class="vb" data-v="snd"></button></div><button type="button" class="vb" data-v="full" aria-label="Fullscreen">${VIC.full}</button></div>`;
   const f=box.querySelector("iframe"), bar=box.querySelector(".vbar"), r=bar.querySelector("input"), tm=bar.querySelector(".vt"), pb=bar.querySelector('[data-v="play"]');
   const post=o=>f.contentWindow&&f.contentWindow.postMessage(JSON.stringify({id:1,channel:"widget",...o}),YT), cmd=(func,...args)=>post({event:"command",func,args});
   const me=VP={f,state:-1,dur:0,drag:false,hold:0};
@@ -1438,17 +1450,23 @@ function playVideo(v,id,name,tall){
   r.oninput=()=>{ me.drag=true; paint(+r.value); cmd("seekTo",+r.value,false); };
   r.onchange=()=>{ me.drag=false; me.hold=performance.now()+400; cmd("seekTo",+r.value,true); };   // short hold: ignore stale times right after seeking
   pb.onclick=()=>cmd(me.state===1||me.state===3?"pauseVideo":"playVideo");
+  const sb=bar.querySelector('[data-v="snd"]'), vr=bar.querySelector('[data-v="vol"]');
+  me.sound=()=>{ cmd("setVolume",SND.v); cmd(SND.m?"mute":"unMute"); const n=SND.m?0:SND.v;
+    sb.innerHTML=!n?VIC.mute:n<50?VIC.low:VIC.loud; sb.setAttribute("aria-label",n?"Mute":"Unmute"); vr.value=n; vr.style.setProperty("--f",n+"%"); };
+  sb.onclick=()=>{ SND.m=!SND.m; if(!SND.m&&SND.v<10) SND.v=50; me.sound(); };
+  vr.oninput=()=>{ SND.m=!+vr.value; if(!SND.m) SND.v=+vr.value; me.sound(); };
+  me.sound();
   bar.querySelector('[data-v="full"]').onclick=()=>document.fullscreenElement?document.exitFullscreen():box.requestFullscreen&&box.requestFullscreen().catch(()=>{});
   f.onload=()=>{ const k=setInterval(()=>{ if(me.ok||!f.isConnected) return clearInterval(k); post({event:"listening"}); },200); };
   v.replaceWith(box);
 }
 addEventListener("message",e=>{
   if(!VP||e.source!==VP.f.contentWindow||e.origin!==YT) return; let d; try{ d=JSON.parse(e.data); }catch(x){ return; }
-  if(d.info&&typeof d.info==="object"){ VP.ok=true; VP.info(d.info); }
+  if(d.info&&typeof d.info==="object"){ if(!VP.ok){ VP.ok=true; VP.sound(); } VP.info(d.info); }
 });
 function showVideo(id,name){
   const tall=!WIDE.get(id); modal.classList.toggle("tall",tall);
-  scr.className="screen"; scr.innerHTML="";
+  scr.className="screen"; scr.innerHTML=""; scr.style.setProperty("--ar",tall?.5625:1.7778);
   if(!id){ scr.className="screen none"; scr.innerHTML=`<div class="noise"><div class="tv">▶</div><div>Gameplay video coming soon</div></div>`; return; }
   /* poster first, the player loads on click. A file:// page can't embed YouTube (error 153), so there it opens YouTube */
   const local=location.protocol==="file:", v=document.createElement(local?"a":"button"); v.className="vid"; v.setAttribute("aria-label","Play "+name+" gameplay");
@@ -1461,7 +1479,7 @@ function showVideo(id,name){
   const full=new Image(); full.onload=()=>{ if(full.naturalHeight>full.naturalWidth) cover.backgroundImage=`url("${full.src}"),${bg}`; }; full.src=yt(id,"oardefault");   // sharper vertical cover, when YouTube has one
   /* the control bar is there from the start, so the popup keeps its size when the player loads */
   const box=document.createElement("div"), bar=document.createElement("div"); box.className="vbox"; bar.className="vbar"; v.replaceWith(box); box.append(v,bar);
-  bar.innerHTML=`<button type="button" class="vb" aria-label="Play">${VIC.play}</button><input type="range" value="0" disabled aria-label="Seek"><span class="vt">0:00</span><button type="button" class="vb" disabled aria-label="Fullscreen">${VIC.full}</button>`;
+  bar.innerHTML=`<button type="button" class="vb" aria-label="Play">${VIC.play}</button><input type="range" value="0" disabled aria-label="Seek"><span class="vt">0:00</span><button type="button" class="vb" disabled aria-label="Volume">${SND.m?VIC.mute:VIC.loud}</button><button type="button" class="vb" disabled aria-label="Fullscreen">${VIC.full}</button>`;
   bar.querySelector(".vb").onclick=()=>v.click();
 }
 let closeT=0;
